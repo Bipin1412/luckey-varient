@@ -1,174 +1,210 @@
 import React, { useState } from 'react';
-import { Phone, MessageCircle, ShoppingBag, MapPin, Clock, Menu, X, Sparkles, ShieldCheck } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Phone, MessageCircle, ShoppingBag, MapPin, Search, Menu, X, Sparkles, Tag, ChevronDown } from 'lucide-react';
 import { storeInfo } from '../data/productsData';
+import { useCart } from '../context/CartContext';
 
-export default function Navbar({ onOpenQuoteBuilder, activeSection, setActiveSection }) {
+export default function Navbar() {
+  const { totalItemCount, openCart, wholesaleMode, setWholesaleMode } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
-  const scrollTo = (id) => {
-    setActiveSection(id);
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchOverlayOpen(false);
+      setSearchQuery('');
     }
   };
 
   return (
-    <header className="sticky top-0 z-50 transition-all duration-300">
-      {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-[#2b0c24] via-[#4a153b] to-[#2b0c24] border-b border-[#e0a96d]/20 text-[#f3e5ab] text-xs py-2 px-4">
-        <div className="container mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-3">
-            <span className="badge-emerald py-0.5 px-2">
-              <span className="pulse-dot"></span>
-              Open Now • Closes 9 PM
-            </span>
-            <span className="hidden sm:inline text-white/80">
-              📍 {storeInfo.address}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden md:flex items-center gap-1.5 text-[#e5b967] font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Wholesale & Retail Parlour Supplies
-            </span>
-            <a
-              href={`https://wa.me/${storeInfo.whatsappPhone}?text=Hello%20Lucky%20Varieties,%20I%20want%20to%20inquire%20about%20beauty%20products`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 hover:text-white transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#25d366]" />
-              <span className="font-bold">{storeInfo.phones[0]}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Glass Navbar */}
-      <nav className="bg-[#120712]/85 backdrop-blur-md border-b border-[#e0a96d]/15 py-3.5">
-        <div className="container mx-auto flex items-center justify-between">
-          {/* Logo & Brand Name */}
-          <div 
-            className="flex items-center gap-3 cursor-pointer group"
-            onClick={() => scrollTo('hero')}
+    <header className="sticky top-0 z-40 transition-all duration-300">
+      
+      {/* Main Glass Header */}
+      <nav className="bg-[#100511]/90 backdrop-blur-md border-b border-[#e0a96d]/20 py-3.5 px-4">
+        <div className="container mx-auto flex items-center justify-between gap-4">
+          
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden p-2 text-[#e5b967] hover:text-white"
+            aria-label="Toggle menu"
           >
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ffd700] via-[#e5b967] to-[#aa820a] flex items-center justify-center shadow-lg shadow-[#d4af37]/20 group-hover:scale-105 transition-transform">
-              <Sparkles className="w-6 h-6 text-[#1a0b18]" />
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#ffd700] via-[#e5b967] to-[#aa820a] flex items-center justify-center shadow-lg shadow-[#d4af37]/20 group-hover:scale-105 transition-transform">
+              <Sparkles className="w-5 h-5 text-[#1a0b18]" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-subheading text-lg font-bold gold-gradient-text tracking-wider">
-                  LUCKY VARIETIES
-                </span>
-              </div>
-              <p className="text-[10px] tracking-widest text-[#e89cae] uppercase font-semibold">
+              <span className="font-subheading text-base sm:text-lg font-bold gold-gradient-text tracking-wider">
+                LUCKY VARIETIES
+              </span>
+              <p className="text-[9px] tracking-widest text-[#e89cae] uppercase font-semibold">
                 BEAUTY MALL • KOREGAON
               </p>
             </div>
-          </div>
+          </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-7">
+          {/* Navigation Links */}
+          <div className="hidden lg:flex items-center gap-8">
             {[
-              { id: 'hero', label: 'Home' },
-              { id: 'categories', label: 'Categories' },
-              { id: 'catalog', label: 'Product Catalog' },
-              { id: 'salon-quote', label: 'Wholesale Quote' },
-              { id: 'instagram', label: 'Instagram' },
-              { id: 'location', label: 'Store Location' }
+              { path: '/', label: 'Home' },
+              { path: '/shop', label: 'Shop Catalog' },
+              { path: '/wholesale', label: 'Wholesale Hub' },
+              { path: '/about', label: 'About Store' },
+              { path: '/contact', label: 'Store Location' }
             ].map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollTo(link.id)}
-                className={`text-sm font-medium transition-all py-1 relative ${
-                  activeSection === link.id
-                    ? 'text-[#e5b967] font-semibold'
-                    : 'text-[#c4b5c2] hover:text-white'
-                }`}
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={({ isActive }) =>
+                  `text-xs uppercase font-bold tracking-wider transition-all py-1 relative ${
+                    isActive ? 'text-[#ffd700]' : 'text-[#c4b5c2] hover:text-white'
+                  }`
+                }
               >
-                {link.label}
-                {activeSection === link.id && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#e5b967] rounded-full"></span>
+                {({ isActive }) => (
+                  <>
+                    {link.label}
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#ffd700] rounded-full"></span>
+                    )}
+                  </>
                 )}
-              </button>
+              </NavLink>
             ))}
           </div>
 
-          {/* Action CTAs */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-3">
+            
+            {/* Wholesale Price Toggle Switch */}
+            <div className="hidden sm:flex items-center gap-2 bg-[#1f0d1e] px-3 py-1.5 rounded-full border border-[#e0a96d]/20 text-xs">
+              <span className={`text-[11px] font-bold ${wholesaleMode ? 'text-[#10b981]' : 'text-[#c4b5c2]'}`}>
+                {wholesaleMode ? 'Wholesale On' : 'Retail Rate'}
+              </span>
+              <button
+                onClick={() => setWholesaleMode(!wholesaleMode)}
+                className={`w-9 h-5 rounded-full p-0.5 transition-colors relative ${
+                  wholesaleMode ? 'bg-[#10b981]' : 'bg-[#3b1937]'
+                }`}
+                aria-label="Toggle Wholesale Mode"
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    wholesaleMode ? 'translate-x-4' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+            </div>
+
+            {/* Search Trigger Icon */}
             <button
-              onClick={onOpenQuoteBuilder}
-              className="btn-outline-gold text-xs py-2 px-4"
+              onClick={() => setSearchOverlayOpen(true)}
+              className="p-2 text-[#c4b5c2] hover:text-[#ffd700] transition-colors"
+              aria-label="Search site"
             >
-              <ShoppingBag className="w-4 h-4" />
-              Quote Builder
+              <Search className="w-5 h-5" />
             </button>
+
+            {/* Shopping Cart Bag Icon */}
+            <button
+              onClick={openCart}
+              className="p-2 text-white hover:text-[#ffd700] relative transition-colors"
+              aria-label="Open Shopping Bag"
+            >
+              <ShoppingBag className="w-5 h-5" />
+              {totalItemCount > 0 && (
+                <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-gradient-to-r from-[#ffd700] to-[#aa820a] text-[#120710] text-[10px] font-extrabold flex items-center justify-center shadow-md animate-bounce" style={{ animationDuration: '3s' }}>
+                  {totalItemCount}
+                </span>
+              )}
+            </button>
+
+            {/* Call Action Button */}
             <a
               href={`tel:${storeInfo.primaryPhone}`}
-              className="btn-gold text-xs py-2 px-4"
+              className="btn-gold hidden md:inline-flex text-xs py-2 px-4"
             >
               <Phone className="w-3.5 h-3.5 fill-current" />
               Call Store
             </a>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-[#e5b967] hover:text-white"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
         </div>
 
-        {/* Mobile Dropdown Menu */}
+        {/* Mobile Nav Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#180917] border-b border-[#e0a96d]/20 px-6 py-5 mt-2 flex flex-col gap-4 animate-fadeIn">
+          <div className="lg:hidden bg-[#180917] border-b border-[#e0a96d]/20 px-6 py-5 mt-2 flex flex-col gap-4 animate-fadeIn">
             {[
-              { id: 'hero', label: 'Home' },
-              { id: 'categories', label: 'Categories' },
-              { id: 'catalog', label: 'Product Catalog' },
-              { id: 'salon-quote', label: 'Wholesale Quote' },
-              { id: 'instagram', label: 'Instagram' },
-              { id: 'location', label: 'Store Location' }
+              { path: '/', label: 'Home' },
+              { path: '/shop', label: 'Shop Catalog' },
+              { path: '/wholesale', label: 'Wholesale Parlour Hub' },
+              { path: '/about', label: 'About Store' },
+              { path: '/contact', label: 'Store Location & Hours' }
             ].map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollTo(link.id)}
-                className="text-left text-base font-medium text-[#c4b5c2] hover:text-[#e5b967] py-1 border-b border-[#ffffff]/5"
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-left text-sm font-bold text-[#c4b5c2] hover:text-[#ffd700] py-2 border-b border-[#ffffff]/5"
               >
                 {link.label}
-              </button>
+              </Link>
             ))}
 
-            <div className="flex flex-col gap-3 pt-3">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenQuoteBuilder();
-                }}
-                className="btn-gold w-full text-center justify-center text-sm"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                Salon Quote Builder
-              </button>
+            <div className="pt-2 flex flex-col gap-3">
               <a
                 href={`https://wa.me/${storeInfo.whatsappPhone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-whatsapp w-full justify-center text-sm"
+                className="btn-whatsapp justify-center text-xs py-3"
               >
                 <MessageCircle className="w-4 h-4" />
-                Chat on WhatsApp
+                WhatsApp Quick Chat
               </a>
             </div>
           </div>
         )}
+
       </nav>
+
+      {/* Search Overlay */}
+      {searchOverlayOpen && (
+        <div className="fixed inset-0 z-50 bg-[#080308]/90 backdrop-blur-md p-6 flex flex-col items-center justify-start pt-24 animate-fadeIn">
+          <button
+            onClick={() => setSearchOverlayOpen(false)}
+            className="absolute top-6 right-6 p-3 text-[#c4b5c2] hover:text-white"
+          >
+            <X className="w-8 h-8" />
+          </button>
+
+          <form onSubmit={handleSearchSubmit} className="w-full max-w-2xl relative">
+            <input
+              type="text"
+              placeholder="Search foundation, hydraulic chair, steamer, ring light, Kundan set..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+              className="w-full bg-[#1c0c1b] border-2 border-[#ffd700] rounded-full py-4 pl-14 pr-12 text-base text-white outline-none shadow-2xl"
+            />
+            <Search className="w-6 h-6 text-[#ffd700] absolute left-5 top-1/2 -translate-y-1/2" />
+            <button
+              type="submit"
+              className="btn-gold absolute right-2 top-1/2 -translate-y-1/2 py-2 px-5 text-xs"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      )}
+
     </header>
   );
 }
